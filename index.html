@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- Open Graph（LINE / Facebook） -->
+<meta property="og:title" content="東京小旅行 ✿">
+<meta property="og:description" content="5/21–5/24 東京旅遊行程｜迪士尼・澀谷・秋葉原">
+<meta property="og:image" content="https://tokyo-trip-handbook.netlify.app/preview-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://tokyo-trip-handbook.netlify.app/">
+<meta property="og:type" content="website">
+<title>東京小旅行 ✿ 5/21–5/24</title>
+<link rel="icon" type="image/png" href="favicon_32.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --pink:#e8729a;--pink-light:#f9e4ed;--pink-mid:#f2c4d8;
+  --peach:#f7b8a0;--yellow:#f9d56e;--mint:#b8e0d2;
+  --white:#fffcfd;--text:#3d2535;--text-light:#8a6a78;
+  --card:#ffffff;--border:#f2d0de;
+}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--pink-light);color:var(--text);overflow-x:hidden;min-height:100vh;}
+.float-item{position:fixed;top:-5%;z-index:9999;pointer-events:none;animation:floatDown linear infinite;}
+@keyframes floatDown{0%{top:-5%;transform:translateX(0) rotate(0deg);}100%{top:105%;transform:translateX(60px) rotate(360deg);}}
+.header{background:linear-gradient(135deg,#f9e4ed 0%,#fce8f3 50%,#fdf0e8 100%);border-bottom:1.5px solid var(--pink-mid);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+.header-title{font-family:'Zen Maru Gothic',sans-serif;font-size:20px;font-weight:900;color:var(--text);}
+.header-sub{font-size:9px;color:var(--text-light);font-weight:500;letter-spacing:1px;margin-top:1px;}
+.header-badge{background:var(--pink);color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;text-align:center;line-height:1.4;}
+main{padding:16px 16px 110px;max-width:500px;margin:0 auto;}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--border);box-shadow:0 3px 12px rgba(232,114,154,0.08);}
+.card-pink{background:linear-gradient(135deg,#fdf0f5,#fff8fc);border-color:var(--pink-mid);}
+.card-peach{background:linear-gradient(135deg,#fef5f0,#fffaf8);border-color:#f7d0be;}
+.card-mint{background:linear-gradient(135deg,#f0faf6,#f8fffc);border-color:#c8e8dc;}
+.card-yellow{background:linear-gradient(135deg,#fffef0,#fffdf5);border-color:#f5e8a0;}
+.card-title{font-family:'Zen Maru Gothic',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.card-title i{color:var(--pink);}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;margin-right:4px;margin-bottom:3px;}
+.tag-pink{background:#fce8f3;color:#c45a85;}
+.tag-yellow{background:#fef8e1;color:#b08a20;}
+.tag-mint{background:#e8f7f0;color:#3a9070;}
+.timeline-row{display:flex;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--border);}
+.timeline-row:first-child{border-top:none;}
+.tl-time{font-size:11px;color:var(--text-light);min-width:52px;padding-top:2px;font-weight:500;flex-shrink:0;}
+.tl-dot-col{display:flex;flex-direction:column;align-items:center;min-width:18px;padding-top:5px;flex-shrink:0;}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);flex-shrink:0;}
+.tl-line{width:1.5px;flex:1;background:var(--pink-mid);margin-top:3px;min-height:10px;}
+.tl-content{padding:0 0 4px 10px;flex:1;}
+.tl-title{font-size:13px;color:var(--text);line-height:1.4;font-weight:500;}
+.tl-note{font-size:11px;color:var(--text-light);margin-top:2px;line-height:1.5;}
+.warn-badge{display:inline-block;font-size:10px;background:#fff3cd;color:#9a6f00;padding:1px 7px;border-radius:6px;margin-top:3px;font-weight:600;}
+.info-badge{display:inline-block;font-size:10px;background:#e0f0ff;color:#1a5fa0;padding:1px 7px;border-radius:6px;margin-top:3px;font-weight:600;}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,250,253,0.97);backdrop-filter:blur(12px);border-top:1.5px solid var(--pink-mid);display:flex;overflow-x:auto;padding:0 4px;z-index:200;box-shadow:0 -4px 20px rgba(232,114,154,0.12);}
+nav::-webkit-scrollbar{display:none;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px;min-width:60px;color:var(--text-light);border:none;background:none;cursor:pointer;transition:all 0.2s;border-top:2.5px solid transparent;flex-shrink:0;}
+.nav-btn i{font-size:16px;}
+.nav-btn span{font-size:9px;font-weight:700;white-space:nowrap;}
+.nav-btn.active{color:var(--pink);border-top-color:var(--pink);background:linear-gradient(to top,#fdf0f5,transparent);}
+#map{height:260px;width:100%;border-radius:14px;border:1.5px solid var(--pink-mid);margin-top:10px;z-index:1;}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fdf8fb;border-radius:12px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all 0.2s;}
+.check-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--pink);cursor:pointer;flex-shrink:0;}
+.check-item label{font-size:13px;color:var(--text);cursor:pointer;flex:1;}
+.check-item.done label{text-decoration:line-through;color:var(--text-light);}
+.exchange-box{background:#fff;border-radius:14px;border:1px solid #e0ede8;padding:14px;margin-bottom:12px;}
+.exchange-input-row{display:flex;align-items:center;justify-content:space-between;background:#f8fdf9;padding:10px 12px;border-radius:10px;border:1px solid #d8ede4;margin-bottom:8px;}
+.exchange-input-row input{background:transparent;border:none;font-size:20px;font-weight:700;color:var(--text);text-align:right;flex:1;outline:none;font-family:'Zen Maru Gothic',sans-serif;}
+.exchange-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text-light);}
+.exchange-label img{width:20px;border-radius:3px;border:1px solid #ddd;}
+.quick-btns{display:flex;gap:6px;margin-top:6px;}
+.quick-btn{flex:1;padding:6px 0;border-radius:10px;border:1.5px solid;font-size:12px;font-weight:700;background:#fff;cursor:pointer;transition:all 0.15s;}
+.quick-btn:active{transform:scale(0.96);}
+.quick-btn.jpy{border-color:#e8c4d4;color:#c45a85;}
+.quick-btn.twd{border-color:#b8d8e8;color:#3a7aa0;}
+.spot-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+.spot-num{font-family:'Zen Maru Gothic',sans-serif;font-size:22px;font-weight:900;color:var(--pink-mid);line-height:1;flex-shrink:0;width:28px;}
+.spot-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.spot-desc{font-size:11px;color:var(--text-light);line-height:1.6;}
+.section-header{font-family:'Zen Maru Gothic',sans-serif;font-size:12px;font-weight:700;color:var(--text-light);letter-spacing:1px;margin:16px 0 8px;}
+.reserve-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#fff;border-radius:12px;border:1px solid var(--border);margin-bottom:8px;}
+.reserve-item .icon{font-size:18px;width:28px;text-align:center;flex-shrink:0;}
+.reserve-item .name{font-size:13px;font-weight:700;color:var(--text);}
+.reserve-item .detail{font-size:11px;color:var(--text-light);margin-top:2px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div id="float-container"></div>
+<div class="header">
+  <div>
+    <div class="header-title">東京小旅行 ✿</div>
+    <div class="header-sub">5/21（四）→ 5/24（日）· 新竹出發</div>
+  </div>
+  <div class="header-badge">BR198<br>BR183</div>
+</div>
+<main id="content"></main>
+<nav>
+  <button class="nav-btn" id="nav-prep" onclick="renderPage('prep')"><i class="fa-solid fa-suitcase"></i><span>出發前</span></button>
+  <button class="nav-btn" id="nav-d1" onclick="renderPage('d1')"><i class="fa-solid fa-plane-arrival"></i><span>D1 澀谷</span></button>
+  <button class="nav-btn" id="nav-d2" onclick="renderPage('d2')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>D2 迪士尼</span></button>
+  <button class="nav-btn" id="nav-d3" onclick="renderPage('d3')"><i class="fa-solid fa-torii-gate"></i><span>D3 秋葉原</span></button>
+  <button class="nav-btn" id="nav-d4" onclick="renderPage('d4')"><i class="fa-solid fa-plane-departure"></i><span>D4 回程</span></button>
+  <button class="nav-btn" id="nav-gift" onclick="renderPage('gift')"><i class="fa-solid fa-gift"></i><span>伴手禮</span></button>
+</nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const floatSymbols=['✿','★','♡','✦','❀','◆'];
+function createFloats(){
+  const c=document.getElementById('float-container');
+  for(let i=0;i<18;i++){
+    const el=document.createElement('div');
+    el.className='float-item';
+    el.textContent=floatSymbols[Math.floor(Math.random()*floatSymbols.length)];
+    el.style.left=Math.random()*100+'vw';
+    el.style.fontSize=(Math.random()*10+10)+'px';
+    el.style.animationDuration=(Math.random()*8+8)+'s';
+    el.style.animationDelay=(Math.random()*8)+'s';
+    el.style.color=['#e8729a','#f7b8a0','#f9d56e','#b8e0d2'][Math.floor(Math.random()*4)];
+    c.appendChild(el);
+  }
+}
+createFloats();
+
+let rateJpyToTwd=0.22;
+async function fetchRate(){
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/JPY');
+    const d=await r.json();
+    if(d.rates&&d.rates.TWD) rateJpyToTwd=d.rates.TWD;
+  }catch(e){}
+  const el=document.getElementById('rate-display');
+  if(el) el.textContent=`¥1 ≈ NT$${rateJpyToTwd.toFixed(3)}`;
+}
+
+let mapInstance=null;
+function initMap(lat,lng,zoom,markers){
+  setTimeout(()=>{
+    const el=document.getElementById('map');
+    if(!el) return;
+    if(mapInstance){mapInstance.remove();mapInstance=null;}
+    mapInstance=L.map('map').setView([lat,lng],zoom);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(mapInstance);
+    markers.forEach(m=>{
+      const icon=L.divIcon({className:'',html:`<div style="background:${m.color};width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:sans-serif;color:#fff;border:2.5px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.28);line-height:1.1;text-align:center;">${m.icon}</div>`,iconSize:[32,32],iconAnchor:[16,16]});
+      L.marker([m.lat,m.lng],{icon}).addTo(mapInstance).bindPopup(`<b>${m.name}</b>`);
+    });
+  },100);
+}
+
+function setActive(id){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('nav-'+id);
+  if(btn){btn.classList.add('active');btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
+}
+
+function tl(rows){
+  return rows.map(([t,title,note],i,arr)=>`
+    <div class="timeline-row">
+      <div class="tl-time">${t}</div>
+      <div class="tl-dot-col"><div class="tl-dot"></div>${i<arr.length-1?'<div class="tl-line"></div>':''}</div>
+      <div class="tl-content">
+        <div class="tl-title">${title}</div>
+        ${note?`<div class="tl-note">${note.replace(/\n/g,'<br>')}</div>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPage(page){
+  setActive(page);
+  document.getElementById('content').innerHTML='';
+  if(page==='prep') renderPrep();
+  else if(page==='d1') renderD1();
+  else if(page==='d2') renderD2();
+  else if(page==='d3') renderD3();
+  else if(page==='d4') renderD4();
+  else if(page==='gift') renderGift();
+  window.scrollTo(0,0);
+}
+
+function renderPrep(){
+  document.getElementById('content').innerHTML=`
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-yen-sign"></i> 即時換匯計算機</div>
+    <div class="exchange-box">
+      <div class="exchange-input-row">
+        <div class="exchange-label"><img src="https://flagcdn.com/w20/jp.png" alt="JP"> JPY</div>
+        <input type="number" id="jpy-input" placeholder="0" oninput="calcJpy()">
+        <span style="color:var(--text-light);font-size:13px;margin-left:4px;">¥</span>
+      </div>
+      <div style="text-align:center;font-size:18px;color:var(--pink);margin:-4px 0;">⇅</div>
+      <div class="exchange-input-row" style="margin-top:8px;">
+        <div class="exchange-label"><img src="https://flagcdn.com/w20/tw.png" alt="TW"> TWD</div>
+        <input type="number" id="twd-input" placeholder="0" oninput="calcTwd()">
+        <span style="color:var(--text-light);font-size:13px;margin-left:4px;">$</span>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text-light);margin-bottom:10px;" id="rate-display">載入匯率中...</div>
+    <div style="margin-bottom:6px;font-size:11px;font-weight:700;color:var(--text-light);">快速換算（日幣）</div>
+    <div class="quick-btns">
+      <button class="quick-btn jpy" onclick="setJpy(1000)">¥1,000</button>
+      <button class="quick-btn jpy" onclick="setJpy(5000)">¥5,000</button>
+      <button class="quick-btn jpy" onclick="setJpy(10000)">¥10,000</button>
+    </div>
+    <div style="margin-top:8px;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--text-light);">快速換算（台幣）</div>
+    <div class="quick-btns">
+      <button class="quick-btn twd" onclick="setTwd(500)">$500</button>
+      <button class="quick-btn twd" onclick="setTwd(1000)">$1,000</button>
+      <button class="quick-btn twd" onclick="setTwd(3000)">$3,000</button>
+    </div>
+  </div>
+
+  <div class="card card-mint">
+    <div class="card-title"><i class="fa-solid fa-clipboard-check"></i> 行李 Check List</div>
+    ${[
+      ['護照（效期 > 6 個月）','🛂'],
+      ['機票確認信 / 電子票','✈️'],
+      ['Visit Japan Web 填妥','📱'],
+      ['日幣現金','💴'],
+      ['Suica / 交通 IC 卡','🚃'],
+      ['行動電源','🔋'],
+      ['網卡 / eSIM','📶'],
+      ['常備藥品','💊'],
+      ['防曬乳','☀️'],
+      ['摺疊雨傘','☂️'],
+      ['充電線＋插頭','🔌'],
+      ['換洗衣物','👗'],
+    ].map(([label,icon])=>`
+      <div class="check-item" onclick="toggleCheck(this)">
+        <input type="checkbox" onclick="event.stopPropagation();toggleCheck(this.closest('.check-item'))">
+        <label>${icon} ${label}</label>
+      </div>
+    `).join('')}
+  </div>
+
+  <div class="card card-yellow">
+    <div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> 出發前必辦清單</div>
+    ${[
+      ['⚠️','澀谷 Sky 門票','提前買好指定時段！日落場超搶手，官網購買'],
+      ['⚠️','星之卡比門票','官網搶購，常常秒殺，務必提早'],
+      ['⚠️','淺草和服體驗','提前 1–2 週線上預約（含化妝＆造型服務）'],
+      ['✅','Visit Japan Web','入境前填好，快速通關'],
+      ['✅','下載迪士尼官方 App','入園後搶快速通關 DPA 用，記得改成 Email 收驗證碼'],
+    ].map(([icon,name,desc])=>`
+      <div class="reserve-item">
+        <div class="icon">${icon}</div>
+        <div class="info"><div class="name">${name}</div><div class="detail">${desc}</div></div>
+      </div>
+    `).join('')}
+  </div>
+
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> 必備 App</div>
+    ${[
+      ['📍','Google Maps','事先下載東京離線地圖，沒網路也能導航'],
+      ['🚃','Suica App','綁定信用卡當交通 IC 卡，超方便'],
+      ['🎡','東京迪士尼官方 App','看等待時間、搶 DPA 快速通關、園區地圖'],
+      ['🔤','Papago','日文菜單拍照翻譯超準確'],
+    ].map(([icon,name,desc])=>`
+      <div class="reserve-item">
+        <div class="icon">${icon}</div>
+        <div class="info"><div class="name">${name}</div><div class="detail">${desc}</div></div>
+      </div>
+    `).join('')}
+  </div>
+  `;
+  fetchRate();
+  window.calcJpy=function(){const v=parseFloat(document.getElementById('jpy-input').value)||0;document.getElementById('twd-input').value=v?Math.round(v*rateJpyToTwd):'';};
+  window.calcTwd=function(){const v=parseFloat(document.getElementById('twd-input').value)||0;document.getElementById('jpy-input').value=v?Math.round(v/rateJpyToTwd):'';};
+  window.setJpy=function(n){document.getElementById('jpy-input').value=n;document.getElementById('twd-input').value=Math.round(n*rateJpyToTwd);};
+  window.setTwd=function(n){document.getElementById('twd-input').value=n;document.getElementById('jpy-input').value=Math.round(n/rateJpyToTwd);};
+  window.toggleCheck=function(el){el.classList.toggle('done');const cb=el.querySelector('input[type=checkbox]');if(cb)cb.checked=el.classList.contains('done');};
+}
+
+function renderD1(){
+  document.getElementById('content').innerHTML=`
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-calendar-check"></i> D1 · 5/21（四）出發日</div>
+    <p style="font-size:12px;color:var(--text-light);line-height:1.7;">新竹 → 桃園機場 → 成田 → 澀谷 Sky → 舞濱迪士尼飯店</p>
+  </div>
+  <div id="map"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title"><i class="fa-solid fa-clock"></i> 今日時程</div>
+    ${tl([
+      ['05:00','起床、整理、吃早餐',''],
+      ['05:45','🚕 計程車出發','新竹科學園區 → 桃園機場 T2，約 40–50 分'],
+      ['06:30','報到、託運行李',''],
+      ['08:30','過安檢、候機',''],
+      ['09:00','✈️ BR198 起飛',''],
+      ['13:25','抵達成田機場、入境',''],
+      ['14:30','搭 JR／京成線前往澀谷','約 1 小時'],
+      ['15:30','放行李至澀谷車站置物櫃','大型格約 ¥700，先衝置物櫃再去 Sky！'],
+      ['16:00','前往澀谷 Sky',''],
+      ['18:00','🌆 澀谷 Sky','黃昏轉夜景超美！提前買好指定時段票'],
+      ['19:30','澀谷晚餐',''],
+      ['21:00','取行李、搭 JR 前往舞濱','約 35 分'],
+      ['21:45','🏨 迪士尼周邊飯店 check in',''],
+    ])}
+  </div>
+  <div class="card card-peach">
+    <div class="card-title"><i class="fa-solid fa-star"></i> 澀谷 Sky 小提示</div>
+    <div class="spot-card" style="margin-bottom:0;background:transparent;border:none;padding:0;">
+      <div class="spot-num">✦</div>
+      <div>
+        <div class="spot-name">18:00 入場｜黃昏 → 夜景 最值回票價</div>
+        <div class="spot-desc">可以同時看到夕陽餘暉和東京夜景慢慢亮起來，是最美的時段。票價約 ¥2,000，官網指定時段提前購買，不用現場排隊。</div>
+      </div>
+    </div>
+  </div>
+  `;
+  initMap(35.6612,139.7042,12,[
+    {lat:35.6580,lng:139.7016,name:'澀谷 Sky',color:'#e8729a',icon:'Sky'},
+    {lat:35.6267,lng:139.8836,name:'舞濱（迪士尼飯店）',color:'#9b59b6',icon:'飯店'},
+  ]);
+}
+
+function renderD2(){
+  document.getElementById('content').innerHTML=`
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-calendar-check"></i> D2 · 5/22（五）迪士尼日</div>
+    <p style="font-size:12px;color:var(--text-light);line-height:1.7;">東京迪士尼 全天 → 晚上移動至淺草</p>
+  </div>
+  <div id="map"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title"><i class="fa-solid fa-clock"></i> 今日時程</div>
+    ${tl([
+      ['07:00','起床、整理、吃早餐',''],
+      ['07:45','退房、行李寄放飯店寄物','入園前先退房，行李寄放，輕裝入園'],
+      ['08:00','🏰 前往迪士尼排隊','建議開園前到達排隊，搶第一波入場！'],
+      ['09:00','🏰 開園入場','實際開園時間請至官網確認（約 09:00）\n⚠️ 入園後立刻開 App 搶 DPA 快速通關！'],
+      ['09:05','🎡 衝熱門設施','美女與野獸城堡奇緣、飛濺山為優先'],
+      ['11:00','避峰用餐','11:00–11:30 是最佳吃飯時機，避開午餐人潮'],
+      ['20:30','🌟 煙火秀約 20:30','站在城堡前看，超夢幻！'],
+      ['20:30','離開迪士尼、取回行李',''],
+      ['21:30','搭地鐵前往淺草','約 50 分'],
+      ['22:30','🏨 淺草飯店 check in',''],
+    ])}
+  </div>
+  <div class="card card-yellow">
+    <div class="card-title"><i class="fa-solid fa-bolt"></i> 快速通關 DPA 攻略</div>
+    ${[
+      ['DPA 尊享卡（付費）','入園後在 App 購買，每次 ¥1,500–2,500，推薦：美女與野獸、飛濺山'],
+      ['40週年優先入場卡（免費）','入園後馬上在 App 搶，每 2 小時可以抽一次，推薦：巨雷山、幽靈公館'],
+      ['注意！','App 購買 DPA 需要信用卡 3D 驗證，記得改成 Email 接收驗證碼，避免現場卡關'],
+    ].map(([name,desc])=>`
+      <div class="reserve-item">
+        <div class="icon">⚡</div>
+        <div class="info"><div class="name">${name}</div><div class="detail">${desc}</div></div>
+      </div>
+    `).join('')}
+  </div>
+  `;
+  initMap(35.6328,139.8803,11,[
+    {lat:35.6328,lng:139.8803,name:'東京迪士尼樂園',color:'#9b59b6',icon:'迪士尼'},
+    {lat:35.7148,lng:139.7967,name:'淺草（飯店）',color:'#e8729a',icon:'淺草'},
+  ]);
+}
+
+function renderD3(){
+  document.getElementById('content').innerHTML=`
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-calendar-check"></i> D3 · 5/23（六）逛逛日</div>
+    <p style="font-size:12px;color:var(--text-light);line-height:1.7;">淺草和服 → 池袋星之卡比 → 秋葉原大亂逛</p>
+  </div>
+  <div id="map"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title"><i class="fa-solid fa-clock"></i> 今日時程</div>
+    ${tl([
+      ['07:30','起床'],
+      ['08:00','吃早餐'],
+      ['09:00','👘 出發去淺草和服體驗','店家會幫忙化妝＆弄頭髮，完整變身！提前 1–2 週預約'],
+      ['11:30','🛍 人形燒、舟和芋羊羹順手買','長輩伴手禮在這買最新鮮'],
+      ['12:30','地鐵前往池袋','約 30 分'],
+      ['13:30','⭐ 星之卡比','池袋 Sunshine City｜門票提前搶購！'],
+      ['15:30','寶可夢中心 Mega Tokyo','同在 Sunshine City，記得搭電梯到 60F'],
+      ['16:30','地鐵前往秋葉原','約 15 分，抵達後行李寄車站置物櫃'],
+      ['16:45','🪙 3COINS','約 30–45 分逛逛'],
+      ['17:30','🎮 GiGO 秋葉原 3號館','夾娃娃機天堂'],
+      ['18:30','🎵 K-BOOKS 秋葉原本館','TWICE 等韓流周邊'],
+      ['19:15','逛動漫周邊','Animate、Toranoana 等'],
+      ['20:00','🐱 女僕咖啡廳','路上找一間走進去就好，不用預約'],
+      ['結束後','🏨 秋葉原飯店 check in',''],
+    ])}
+  </div>
+  <div class="card card-peach">
+    <div class="card-title"><i class="fa-solid fa-map-pin"></i> 今日景點介紹</div>
+    ${[
+      ['淺草','和服體驗','店家幫化妝、弄頭髮、選和服，完整日式變身體驗！逛雷門、仲見世通超有氣氛。'],
+      ['池袋','星之卡比','任天堂官方主題店，卡比周邊超可愛，人氣超高，門票務必提前搶。'],
+      ['池袋','寶可夢中心 Mega Tokyo','全日本最大寶可夢中心，就在 Sunshine City，順路必逛。'],
+      ['秋葉原','GiGO 3號館','多層夾娃娃機，日本景品超難買款都在這，試試手氣！'],
+      ['秋葉原','K-BOOKS 本館','韓流周邊寶庫，TWICE、aespa 等周邊應有盡有。'],
+    ].map(([area,name,desc])=>`
+      <div class="spot-card">
+        <div class="spot-num" style="font-size:10px;width:40px;background:var(--pink-light);border-radius:8px;padding:4px;text-align:center;color:var(--pink);font-weight:700;">${area}</div>
+        <div>
+          <div class="spot-name">${name}</div>
+          <div class="spot-desc">${desc}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  `;
+  initMap(35.7148,139.7967,12,[
+    {lat:35.7148,lng:139.7967,name:'淺草 雷門',color:'#e8729a',icon:'淺草'},
+    {lat:35.7295,lng:139.7197,name:'星之卡比 池袋',color:'#f5a623',icon:'卡比'},
+    {lat:35.6992,lng:139.7710,name:'GiGO 秋葉原',color:'#4a9e8a',icon:'GiGO'},
+    {lat:35.6979,lng:139.7719,name:'K-BOOKS 秋葉原',color:'#c45a85',icon:'K-B'},
+  ]);
+}
+
+function renderD4(){
+  document.getElementById('content').innerHTML=`
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-calendar-check"></i> D4 · 5/24（日）回程日</div>
+    <p style="font-size:12px;color:var(--text-light);line-height:1.7;">秋葉原飯店 → 成田機場大採購 → BR183 → 新竹</p>
+  </div>
+  <div id="map"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title"><i class="fa-solid fa-clock"></i> 今日時程</div>
+    ${tl([
+      ['07:30','起床、整理、吃早餐',''],
+      ['09:00','退房出發','從秋葉原飯店出發'],
+      ['09:10','搭地鐵前往上野','約 5 分鐘'],
+      ['09:20','上野搭京成 Skyliner 前往成田','約 40 分，直達成田機場 ✅'],
+      ['10:00','抵達成田、check in、託運行李',''],
+      ['10:30','過安檢、出境',''],
+      ['10:45','🛍️ Fa-So-La 免稅店大採購','東京バナナ、楓糖男孩、PRESS BUTTER SAND 等，買完直接帶上飛機！'],
+      ['12:00','機場早午餐、休息候機',''],
+      ['13:25','✈️ BR183 起飛',''],
+      ['16:05','抵達桃園機場',''],
+      ['16:30','🚕 計程車返回新竹','約 40–50 分'],
+      ['17:30','🏠 回到新竹住處！',''],
+    ])}
+  </div>
+  <div class="card card-mint">
+    <div class="card-title"><i class="fa-solid fa-bag-shopping"></i> 免稅店採購重點</div>
+    ${[
+      ['🍌','東京バナナ（哆啦A夢版）','送同事，香蕉造型蛋糕人手一個，¥1,000/8入'],
+      ['🍁','楓糖男孩 楓糖奶油餅乾','5年東京伴手禮大賞第一名，復古包裝超好看'],
+      ['🧈','PRESS BUTTER SAND','焦糖奶油夾心餅，東京車站人氣名店'],
+      ['🧀','NY Perfect Cheese','鹹甜起司奶油脆餅，黑金包裝超質感，¥1,200/8入'],
+      ['🎂','金澤萬久 富士山金箔蛋糕','剝開現富士山造型，送長輩超有面子'],
+      ['🎄','YOKUMOKU 雪茄蛋捲','藍色鐵盒經典款，長輩超愛'],
+    ].map(([icon,name,desc])=>`
+      <div class="spot-card">
+        <div class="spot-num">${icon}</div>
+        <div>
+          <div class="spot-name">${name}</div>
+          <div class="spot-desc">${desc}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  <div class="card card-yellow">
+    <div class="card-title"><i class="fa-solid fa-circle-info"></i> 免稅店小提示</div>
+    <div style="font-size:12px;color:var(--text-light);line-height:2;">
+      ✅ 出境後免稅店購買的東西可以直接帶上飛機<br>
+      ⚠️ Fa-So-La 結帳排隊常常很長，多預留 20–30 分鐘<br>
+      🧊 ROYCE 生巧克力需冷藏，記得跟店員要保冷袋
+    </div>
+  </div>
+  `;
+  initMap(35.7300,139.7700,11,[
+    {lat:35.6983,lng:139.7731,name:'秋葉原飯店（出發）',color:'#c45a85',icon:'出發'},
+    {lat:35.7141,lng:139.7774,name:'上野（轉車）',color:'#4a9e8a',icon:'上野'},
+    {lat:35.7720,lng:140.3929,name:'成田機場',color:'#7a7a9a',icon:'成田'},
+  ]);
+}
+
+function renderGift(){
+  document.getElementById('content').innerHTML=`
+  <div class="card card-pink">
+    <div class="card-title"><i class="fa-solid fa-gift"></i> 伴手禮攻略</div>
+    <p style="font-size:12px;color:var(--text-light);">什麼時候買、在哪買、送誰</p>
+  </div>
+  <div class="section-header">📍 D3 淺草現買</div>
+  <div class="card card-peach">
+    ${[
+      ['人形燒','送同事/長輩','仲見世通現買最新鮮，小顆好分，甜度剛好'],
+      ['舟和 芋羊羹','送長輩','130年老舖，和風質感超有面子，重要長輩首選'],
+    ].map(([name,who,desc])=>`
+      <div class="spot-card">
+        <div class="spot-num" style="font-size:10px;width:52px;background:var(--pink-light);border-radius:8px;padding:4px;text-align:center;color:var(--pink);font-weight:700;">${who}</div>
+        <div>
+          <div class="spot-name">${name}</div>
+          <div class="spot-desc">${desc}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  <div class="section-header">✈️ D4 成田機場免稅店</div>
+  <div class="card">
+    ${[
+      ['東京バナナ（哆啦A夢版）','送同事','香蕉造型蛋糕，人手一個最方便，¥1,000/8入'],
+      ['楓糖男孩 楓糖奶油餅乾','送同事','5年東京伴手禮大賞冠軍，復古包裝超討喜'],
+      ['PRESS BUTTER SAND','送同事','焦糖奶油夾心餅，東京車站排隊名店'],
+      ['NY Perfect Cheese','送同事','鹹甜起司奶油脆餅，質感黑金包裝，¥1,200/8入'],
+      ['金澤萬久 富士山金箔蛋糕','送長輩','剝開有富士山，奢華質感，重要長輩必買'],
+      ['YOKUMOKU 雪茄蛋捲','送長輩','藍色鐵盒經典款，長輩超喜歡，不踩雷'],
+    ].map(([name,who,desc])=>`
+      <div class="spot-card">
+        <div class="spot-num" style="font-size:10px;width:52px;background:${who==='送長輩'?'#fdf0e8':'#fdf0f5'};border-radius:8px;padding:4px;text-align:center;color:${who==='送長輩'?'#c47a30':'#c45a85'};font-weight:700;">${who}</div>
+        <div>
+          <div class="spot-name">${name}</div>
+          <div class="spot-desc">${desc}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  `;
+}
+
+renderPage('prep');
+</script>
+</body>
+</html>
